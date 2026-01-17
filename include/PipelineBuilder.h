@@ -1,4 +1,10 @@
-#pragma once
+﻿#pragma once
+
+#include <functional>
+#include <memory>
+
+#include "IPipelineStep.h"
+#include "Pipeline.h"
 
 template <typename TCurrentInput, typename TCurrentOutput>
 class PipelineBuilder

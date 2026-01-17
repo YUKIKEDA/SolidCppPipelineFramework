@@ -50,4 +50,7 @@ else()
   )
 endif()
 
+# 利用例を追加
+add_subdirectory(examples)
+
 # TODO: テストを追加し、必要な場合は、ターゲットをインストールします。

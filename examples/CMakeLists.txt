@@ -1,0 +1,29 @@
+# examples/CMakeLists.txt
+# パイプライン利用例の実行可能ファイルをビルド
+
+cmake_minimum_required(VERSION 3.8)
+
+# 実行可能ファイルを作成
+add_executable(PipelineExample
+    src/main.cpp
+    src/CsvDataSetLoader.cpp
+    src/DataNormalizer.cpp
+    src/LinearRegression.cpp
+    src/CsvResultWriter.cpp
+)
+
+# C++標準を設定
+set_property(TARGET PipelineExample PROPERTY CXX_STANDARD 20)
+
+# インクルードディレクトリを設定
+target_include_directories(PipelineExample
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/include"
+        "${CMAKE_SOURCE_DIR}/include"
+)
+
+# PipelineFrameworkライブラリにリンク
+target_link_libraries(PipelineExample
+    PRIVATE
+        PipelineFramework
+)

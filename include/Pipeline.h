@@ -1,4 +1,6 @@
-#pragma once
+﻿#pragma once
+
+#include <functional>
 
 template <typename TInput, typename TOutput>
 class Pipeline
