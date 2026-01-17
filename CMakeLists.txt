@@ -1,4 +1,4 @@
-﻿# CMakeList.txt : MLPipelineFramework の CMake プロジェクト。ソースを含めて、次を定義します:
+# CMakeList.txt : PipelineFramework の CMake プロジェクト。ソースを含めて、次を定義します:
 # プロジェクト専用ロジックはこちらです。
 #
 cmake_minimum_required (VERSION 3.8)
@@ -9,13 +9,45 @@ if (POLICY CMP0141)
   set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<IF:$<AND:$<C_COMPILER_ID:MSVC>,$<CXX_COMPILER_ID:MSVC>>,$<$<CONFIG:Debug,RelWithDebInfo>:EditAndContinue>,$<$<CONFIG:Debug,RelWithDebInfo>:ProgramDatabase>>")
 endif()
 
-project ("MLPipelineFramework")
+project ("PipelineFramework")
 
-# ソースをこのプロジェクトの実行可能ファイルに追加します。
-add_executable (MLPipelineFramework   "src/MLPipeline.cpp" "src/MLPipelineBuilder.cpp" "include/IPreprocessor.h" "include/IDataSetLoader.h" "include/IConfigLoader.h" "include/IMLModel.h" "include/ICrossValidater.h" )
+# ソースファイルを検索
+file(GLOB_RECURSE SOURCES 
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp" 
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cxx"
+)
 
+# ソースファイルがある場合はSTATICライブラリ、ない場合はINTERFACEライブラリを作成
+if(SOURCES)
+  add_library(PipelineFramework STATIC ${SOURCES})
+else()
+  add_library(PipelineFramework INTERFACE)
+endif()
+
+# C++標準を設定
 if (CMAKE_VERSION VERSION_GREATER 3.12)
-  set_property(TARGET MLPipelineFramework PROPERTY CXX_STANDARD 20)
+  if(SOURCES)
+    set_property(TARGET PipelineFramework PROPERTY CXX_STANDARD 20)
+  else()
+    set_property(TARGET PipelineFramework PROPERTY INTERFACE_CXX_STANDARD 20)
+  endif()
+endif()
+
+# ヘッダーファイルを追加（インターフェースとして公開）
+if(SOURCES)
+  # STATICライブラリの場合
+  target_include_directories(PipelineFramework 
+    PUBLIC 
+      "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    PRIVATE
+      "${CMAKE_CURRENT_SOURCE_DIR}/src"
+  )
+else()
+  # INTERFACEライブラリの場合
+  target_include_directories(PipelineFramework 
+    INTERFACE 
+      "${CMAKE_CURRENT_SOURCE_DIR}/include"
+  )
 endif()
 
 # TODO: テストを追加し、必要な場合は、ターゲットをインストールします。
