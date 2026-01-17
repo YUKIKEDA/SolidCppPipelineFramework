@@ -33,10 +33,10 @@ int main()
 
     // パイプラインを構築: 各ステップをチェーンで接続
     std::cout << "パイプラインを構築中..." << std::endl;
-    auto pipeline = PipelineFactory::start<std::string, DataSet>(std::static_pointer_cast<IPipelineStep<std::string, DataSet>>(csvDataSetLoader))
-                        .addStep(std::static_pointer_cast<IPipelineStep<DataSet, Array2D>>(dataNormalizer))
-                        .addStep(std::static_pointer_cast<IPipelineStep<Array2D, LinearRegressionResult>>(linearRegression))
-                        .addStep(std::static_pointer_cast<IPipelineStep<LinearRegressionResult, void>>(csvResultWriter))
+    auto pipeline = PipelineFactory::start<std::string, DataSet>(csvDataSetLoader)
+                        .addStep<DataSet, Array2D>(dataNormalizer)
+                        .addStep<Array2D, LinearRegressionResult>(linearRegression)
+                        .addStep<LinearRegressionResult, void>(csvResultWriter)
                         .build();
 
     // パイプラインを実行
