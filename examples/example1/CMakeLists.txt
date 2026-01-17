@@ -1,4 +1,4 @@
-# examples/CMakeLists.txt
+﻿# examples/CMakeLists.txt
 # パイプライン利用例の実行可能ファイルをビルド
 
 cmake_minimum_required(VERSION 3.8)
@@ -8,7 +8,8 @@ add_executable(PipelineExample
     src/main.cpp
     src/CsvDataSetLoader.cpp
     src/DataNormalizer.cpp
-    src/LinearRegression.cpp
+    src/TrainLinearRegression.cpp
+    src/PredictLinearRegression.cpp
     src/CsvResultWriter.cpp
 )
 

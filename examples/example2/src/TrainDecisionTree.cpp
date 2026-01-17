@@ -1,4 +1,4 @@
-﻿#include <DecisionTree.h>
+﻿#include <TrainDecisionTree.h>
 #include <iostream>
 #include <algorithm>
 #include <cmath>
@@ -8,11 +8,11 @@
 #include <tuple>
 #include <memory>
 
-DecisionTree::DecisionTree(DecisionTreeConfig config) : config_(config)
+TrainDecisionTree::TrainDecisionTree(DecisionTreeConfig config) : config_(config)
 {
 }
 
-double DecisionTree::calculateGini(const std::vector<int> &labels) const
+double TrainDecisionTree::calculateGini(const std::vector<int> &labels) const
 {
   if (labels.empty())
   {
@@ -38,7 +38,7 @@ double DecisionTree::calculateGini(const std::vector<int> &labels) const
   return gini;
 }
 
-std::tuple<size_t, double, double> DecisionTree::findBestSplit(
+std::tuple<size_t, double, double> TrainDecisionTree::findBestSplit(
     const Array2D &data,
     const std::vector<size_t> &indices,
     size_t numFeatures) const
@@ -118,13 +118,13 @@ std::tuple<size_t, double, double> DecisionTree::findBestSplit(
   return std::make_tuple(bestFeature, bestThreshold, bestGiniGain);
 }
 
-std::unique_ptr<DecisionTree::TreeNode> DecisionTree::buildTree(
+std::unique_ptr<DecisionTreeModel::TreeNode> TrainDecisionTree::buildTree(
     const Array2D &data,
     const std::vector<size_t> &indices,
     size_t depth,
     size_t numFeatures) const
 {
-  auto node = std::make_unique<TreeNode>();
+  auto node = std::make_unique<DecisionTreeModel::TreeNode>();
 
   // 現在のノードのラベルを取得
   std::vector<int> labels;
@@ -241,35 +241,18 @@ std::unique_ptr<DecisionTree::TreeNode> DecisionTree::buildTree(
   return node;
 }
 
-int DecisionTree::predictSample(const TreeNode *node, const std::vector<double> &sample) const
+DecisionTreeModel TrainDecisionTree::execute(const Array2D &data)
 {
-  if (node->isLeaf)
-  {
-    return node->predictedClass;
-  }
+  std::cout << "決定木モデルを学習中..." << std::endl;
+  std::cout << "  最大深度: " << config_.maxDepth << std::endl;
+  std::cout << "  最小分割サンプル数: " << config_.minSamplesSplit << std::endl;
+  std::cout << "  最小葉サンプル数: " << config_.minSamplesLeaf << std::endl;
 
-  if (sample[node->featureIndex] <= node->threshold)
-  {
-    return predictSample(node->left.get(), sample);
-  }
-  else
-  {
-    return predictSample(node->right.get(), sample);
-  }
-}
-
-DecisionTreeResult DecisionTree::execute(const Array2D &data)
-{
-  std::cout << "Running decision tree classification" << std::endl;
-  std::cout << "  Max depth: " << config_.maxDepth << std::endl;
-  std::cout << "  Min samples split: " << config_.minSamplesSplit << std::endl;
-  std::cout << "  Min samples leaf: " << config_.minSamplesLeaf << std::endl;
-
-  DecisionTreeResult result;
+  DecisionTreeModel model;
 
   if (data.rows() == 0 || data.cols() == 0)
   {
-    throw std::runtime_error("Empty data provided to decision tree");
+    throw std::runtime_error("決定木に空のデータが提供されました");
   }
 
   size_t numFeatures = data.cols() - 1; // 最後の列はターゲット
@@ -277,7 +260,7 @@ DecisionTreeResult DecisionTree::execute(const Array2D &data)
 
   if (numFeatures == 0)
   {
-    throw std::runtime_error("No features in data");
+    throw std::runtime_error("データに特徴量がありません");
   }
 
   // すべてのインデックスを作成
@@ -285,43 +268,9 @@ DecisionTreeResult DecisionTree::execute(const Array2D &data)
   std::iota(allIndices.begin(), allIndices.end(), 0);
 
   // 決定木を構築
-  root_ = buildTree(data, allIndices, 0, numFeatures);
+  model.root = buildTree(data, allIndices, 0, numFeatures);
 
-  // 予測を実行
-  result.predictions.resize(numSamples);
-  size_t targetCol = data.cols() - 1;
-  size_t correct = 0;
+  std::cout << "学習が完了しました。" << std::endl;
 
-  // クラス数をカウント
-  std::map<int, size_t> classCounts;
-  for (size_t i = 0; i < numSamples; ++i)
-  {
-    int trueLabel = static_cast<int>(data.data[i][targetCol]);
-    classCounts[trueLabel]++;
-
-    // 予測
-    std::vector<double> sample(data.data[i].begin(), data.data[i].end() - 1);
-    result.predictions[i] = predictSample(root_.get(), sample);
-
-    if (result.predictions[i] == trueLabel)
-    {
-      correct++;
-    }
-  }
-
-  // 精度を計算
-  result.accuracy = static_cast<double>(correct) / numSamples;
-  result.numClasses = classCounts.size();
-
-  // クラスカウントを保存
-  for (const auto &pair : classCounts)
-  {
-    result.classCounts.push_back(pair.second);
-  }
-
-  std::cout << "  Accuracy: " << result.accuracy << std::endl;
-  std::cout << "  Number of classes: " << result.numClasses << std::endl;
-  std::cout << "  Correct predictions: " << correct << " / " << numSamples << std::endl;
-
-  return result;
+  return model;
 }

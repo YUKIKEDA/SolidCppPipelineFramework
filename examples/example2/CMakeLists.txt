@@ -8,7 +8,8 @@ add_executable(PipelineExample2
   src/main.cpp
   src/CsvDataSetLoader.cpp
   src/DataNormalizer.cpp
-  src/DecisionTree.cpp
+  src/TrainDecisionTree.cpp
+  src/PredictDecisionTree.cpp
   src/DecisionTreeResultWriter.cpp
 )
 
